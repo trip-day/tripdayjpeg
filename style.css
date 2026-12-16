@@ -1,0 +1,301 @@
+:root{--paper:#000;--ink:#fff;--edge:clamp(18px,3vw,48px);--gap:clamp(8px,1vw,16px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:500 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase}
+::selection{background:#fff;color:#000}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;height:auto}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+h1,h2{font-weight:700;letter-spacing:-.04em;line-height:.95}
+
+header{position:sticky;top:0;z-index:2;background:#000;display:flex;justify-content:space-between;align-items:center;padding:14px var(--edge)}
+header a{display:inline-block;padding:10px 0}
+nav{display:flex;gap:clamp(16px,2.2vw,34px)}
+/* Kept in normal case: addresses, and the longer reading text on About */
+[href^="mailto:"],.about div>p{text-transform:none}
+.menu{display:none;background:none;border:0;color:inherit;font:inherit;text-transform:inherit;padding:10px 0;cursor:pointer}
+header a:hover,[aria-current],.about a:hover,footer a:hover,.next:hover{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.16em}
+
+
+
+.row{display:flex;gap:var(--gap)}
+.row>*{flex:var(--r) 1 0;min-width:0}
+
+.intro{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:end;padding:clamp(44px,6vw,90px) var(--edge) clamp(30px,4vw,60px)}
+/* Titles share the homepage lettering: regular weight, tight, stretched 25% */
+.intro h1,.about h1,.next b{font-weight:400;letter-spacing:-.083em;transform:scaleX(1.25);transform-origin:0 50%;max-width:80%}
+.intro h1,.about h1,.h1-ar{font-size:clamp(34px,4.3vw,66px)}
+.intro p{max-width:40ch;white-space:pre-line}
+.soon{padding:0 var(--edge);color:var(--ink)}
+.photos{display:grid;gap:var(--gap);padding:0 var(--edge)}
+.group{margin-top:clamp(34px,6vw,96px)} /* extra space before each new group of three */
+.photo{cursor:zoom-in}
+.photos .photo:only-child{max-width:calc(92vh*var(--r));margin:0 auto}
+@media(min-width:701px){.photos .three{justify-content:center}.photos .three .photo{max-width:calc((100% - 2*var(--gap))/3);margin:0}} /* three across, all the same size */
+.next{display:block;padding:clamp(70px,9vw,130px) var(--edge) 40px}
+.next b{display:block;width:max-content;margin-top:8px;font-size:clamp(38px,5vw,78px);line-height:1}
+.next span{display:block}
+
+.about{display:grid;grid-template-columns:1.6fr 1fr;gap:40px;padding:clamp(50px,9vw,130px) var(--edge);min-height:72vh}
+.about div>p{font-size:17px;font-weight:400}
+.about p{max-width:46ch;margin-bottom:1.2em}
+.about h2{font-size:26px;letter-spacing:-.02em;margin:2em 0 .6em}
+footer{display:flex;justify-content:space-between;padding:26px var(--edge) 32px;color:var(--ink)}
+
+dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#000;color:#fff}
+dialog:focus{outline:0}
+dialog button:focus-visible{outline-color:currentColor;outline-offset:-8px}
+dialog img{width:100%;height:100%;object-fit:contain;padding:56px clamp(10px,5vw,80px)}
+dialog button{position:absolute;background:none;border:0;color:inherit;font:inherit;text-transform:inherit;cursor:pointer;padding:14px var(--edge)}
+dialog .x{top:0;right:0}
+dialog .prev{left:0;bottom:0}
+dialog .fwd{right:0;bottom:0}
+dialog output{position:absolute;bottom:14px;left:50%;transform:translateX(-50%)}
+
+/* PROJECT BAR: link to a project page. Full-width white bar like the quote bar, but slimmer, with the title on the left margin. */
+.section{display:flex;justify-content:space-between;align-items:center;background:#fff;color:#000;padding:0 var(--edge);min-height:clamp(86px,10.4vw,163px);margin-top:clamp(10px,1.4vw,22px)}
+/* Small heading above the project bars, on the left margin: small type, wide tracking */
+.label{font-size:11px;letter-spacing:.22em;padding:clamp(10px,1.4vw,22px) 0 0;margin-left:calc(var(--edge) + clamp(1.5px,.2vw,3.5px));width:max-content;transform:scaleX(1.25);transform-origin:0 50%}
+.label+.section{margin-top:clamp(10px,1vw,16px)}
+.section+.section{margin-top:var(--gap)}
+.section:hover h2,.section:hover .year,.section:focus-visible h2,.section:focus-visible .year{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.16em}
+/* QUOTE BAR: spacer that will hold a quote. Full width, 2/5 of the screen tall.
+   Its black space above and below is part of it, so it can be dropped between any two rows of photos. */
+.quote-bar{--space:calc(clamp(56px,8vw,125px) + clamp(30px,4vw,60px) + .8vw - var(--gap)); /* same visible gap as page title to project title */
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,1.8vw,28px);padding:28px var(--edge);min-height:40vh;min-height:40svh;color:#000;text-align:center;margin:var(--space) calc(-1*var(--edge));background:#fff}
+.quote-bar blockquote{font-size:clamp(15px,2.34vw,53px);font-weight:400;letter-spacing:-.05em;line-height:1.2;transform:scaleX(1.25);max-width:80%}
+/* Justified: every line runs the full width of the block. On phones the lines flow together as one justified paragraph. */
+.quote-bar span{display:block;text-align:justify;text-align-last:justify}
+@media(max-width:700px){.quote-bar blockquote{text-align:justify;text-align-last:left;transform:scaleX(1.25);max-width:80%}.quote-bar span{display:inline}}
+/* Extra quote bars ("quotes" in site.json): half the height and half the black space above and below; same lettering */
+.quote-bar.half{min-height:20vh;min-height:20svh;padding:14px var(--edge);margin:calc(var(--space)/4 - var(--gap)/2) calc(-1*var(--edge))} /* black above and below: half again */
+.quote-bar figcaption{font-size:clamp(11px,.95vw,15px);transform:scaleX(1.25);max-width:80%}
+.section h2,.year{font-size:clamp(25px,2.8vw,44px);font-weight:400;line-height:.95;letter-spacing:-.083em;transform:scaleX(1.25);transform-origin:0 50%}
+.section h2{width:max-content;max-width:80%}
+/* Year: same right edge as the places above it */
+.year{transform-origin:100% 50%;margin-right:calc(min(1.46vw,23px) + .06em)}
+/* Small preview photo: same right edge as the places, with white showing above and below */
+.preview{width:auto;height:clamp(62px,7.8vw,122px);margin-right:min(1.46vw,23px)}
+@media(max-width:700px){.year{margin-right:.06em}.preview{margin-right:0}}
+
+/* Same 25% stretch as the titles */
+.intro p{transform:scaleX(1.25);transform-origin:0 50%;max-width:min(80%,40ch)}
+
+/* Text opposite a title sits against the right margin, mirroring the title on the left */
+@media(min-width:701px){.intro p{justify-self:end;text-align:right;transform-origin:100% 50%;margin-right:min(1.46vw,23px)}} /* extra margin = distance in to the stem of the T in THE, so both sides look equal */
+
+/* Full-screen first photo on the region pages, with the menu over it */
+.lead{cursor:pointer;display:block;height:100vh;height:100svh;overflow:hidden}
+.lead img{height:100%;object-fit:cover}
+/* Menu: always visible; plain text over the opening photo, a black bar once past it */
+.has-lead header{position:fixed;inset:0 0 auto;background:none}
+.has-lead.past header{background:#000}
+.on-light:not(.past):not(.nav-open) header{color:#000}
+/* Homepage */
+.home{background:#000;color:#fff}
+.cover{position:relative;display:grid;place-items:center;height:100vh;height:100svh;overflow:hidden}
+.cover h1{transform-origin:0 50%;margin-left:-.05em;white-space:nowrap;font-size:clamp(39px,6.4vw,116px);font-weight:400;letter-spacing:-.05em;line-height:.8}
+.k-tr{letter-spacing:-.085em}
+.k-ip{letter-spacing:-.1em}
+.k-da{letter-spacing:-.08em}
+header .name{font-size:19px;font-weight:400;letter-spacing:-.05em;transform:scaleX(1.25);transform-origin:0 50%}
+.home nav{gap:17px;position:absolute;inset:auto 0 auto;top:calc(50% + 83px);display:flex;justify-content:center;padding:0}
+.home nav a{padding:10px 0}
+.home nav a:hover{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.16em}
+
+@media(max-width:700px){
+  .menu{display:block;position:relative;z-index:4}
+  header .name{position:relative;z-index:4}
+  nav{display:none;position:fixed;inset:0;z-index:3;background:#000;color:#fff;flex-direction:column;justify-content:center;gap:10px;padding:80px var(--edge);font-size:29px;font-weight:700;letter-spacing:-.04em;line-height:1.15}
+  .nav-open{overflow:hidden}
+  .nav-open nav{display:flex}
+  .nav-open .menu,.nav-open .name{color:#fff}
+  .intro,.about{grid-template-columns:1fr}
+  .photos .row{flex-direction:column}
+  .photos .row>*{flex:none}
+}
+@media(max-width:700px){
+  .home nav{top:calc(50% + 44px);flex-direction:column;align-items:center;gap:0;background:none;font-size:20px;letter-spacing:-.02em}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Region page: the page's own photos sit below the Recent Projects bars, with the usual gap */
+.section+.photos{margin-top:calc(clamp(30px,4vw,60px) + clamp(10px,1.4vw,22px) + 16px + clamp(10px,1vw,16px))}
+
+/* Grid view: equal 5:4 cells, three across, one even gap; each photo fills its cell (trimmed on screen only, files untouched; clicking opens the whole photo) */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-top:clamp(34px,6vw,96px)}
+.grid .photo{aspect-ratio:5/4;display:flex;align-items:center;justify-content:center}
+.grid .photo img{width:100%;height:100%;object-fit:cover}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.grid .photo{aspect-ratio:auto}.grid .photo img{height:auto}}
+/* Grid view: a lone photo on the last row sits in the middle column */
+@media(min-width:701px){.grid .photo:last-child:nth-child(3n+1){grid-column:2}}
+/* Recent Projects repeated at the bottom of a region page, after its photos: same gap above as from the page title down to the bar */
+.bars-end{margin-top:calc(clamp(30px,4vw,60px) + var(--gap))}
+/* Grid straight under the page title: same gap as a title to its first photo */
+.photos>.grid:first-child{margin-top:0}
+/* Contact page: small wide-tracked label on the line above each detail */
+.about .field span{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:.5em}
+.about .field{margin-bottom:1.8em}
+/* Contact page: message form under the heading, contact details on the right (Netlify Forms delivers it once the site is online) */
+.contact{grid-template-rows:auto 1fr}
+.contact>div{grid-column:2;grid-row:1}
+.contact>h1{grid-column:1;grid-row:1}
+.send{grid-column:1/-1;grid-row:2;margin-top:clamp(60px,8vw,130px)}
+.send h2{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:400;margin:0 0 3.4em}
+.send label{display:block;margin-bottom:1.8em}
+.send label span{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:.7em}
+.send input,.send textarea{width:100%;background:transparent;color:#fff;border:0;border-bottom:1px solid #fff;border-radius:0;padding:.4em 0;font:inherit;font-size:17px;outline:none;resize:vertical}
+.send textarea{border:1px solid #fff;padding:.7em}
+.send input:focus,.send textarea:focus{border-bottom-width:2px}
+.send button{background:#fff;color:#000;border:1px solid #fff;font:inherit;font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:1.1em 2.6em;cursor:pointer}
+.send button:hover,.send button:focus-visible{background:#000;color:#fff}
+.send .status{margin-top:1.4em;font-size:12px;letter-spacing:.12em;text-transform:uppercase;min-height:1em}
+@media(max-width:700px){.contact>div,.contact>h1,.send{grid-column:1;grid-row:auto}}
+/* About page: "Contact me" link, centred at the bottom of the page */
+.about{grid-template-rows:auto 1fr}
+.contact-me{grid-column:1/-1;justify-self:center;align-self:end;font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:1.1em 2.6em;border:1px solid #fff;margin-top:clamp(60px,8vw,130px)}
+.contact-me:hover,.contact-me:focus-visible{background:#fff;color:#000}
+
+/* Arabic pages (ar/): Arabic-capable fonts; no letter spacing, which would break the joined Arabic letters */
+html[lang=ar] body{font-family:"Helvetica Neue","SF Arabic","Geeza Pro","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+html[lang=ar] body *:not([lang=en]):not([lang=en] *){letter-spacing:0!important}
+/* Arabic quotation lines in the quote bars (once translated) read right to left with the page */
+/* Arabic letters read smaller than the English caps at the same size */
+html[lang=ar] nav a:not([lang=en]),.lang[lang=ar]{font-size:1.2em}
+/* Email, handle and phone number read left to right inside Arabic text */
+html[lang=ar] .field a{direction:ltr;unicode-bidi:isolate;display:inline-block}
+/* Language switch in the menu */
+.lang{font-family:"Helvetica Neue","SF Arabic","Geeza Pro",Arial,sans-serif}
+/* Arabic pages read right to left: the 25% stretch grows from the right-hand edge instead, and right/left spacing swaps */
+html[lang=ar] .intro h1,html[lang=ar] .about h1,html[lang=ar] .next b,html[lang=ar] .label,html[lang=ar] .section h2,html[lang=ar] header .name,html[lang=ar] .intro p{transform-origin:100% 50%}
+html[lang=ar] .year{transform-origin:0 50%;margin-right:0;margin-left:calc(min(1.46vw,23px) + .06em)}
+html[lang=ar] .label{margin-left:0;margin-right:calc(var(--edge) + clamp(1.5px,.2vw,3.5px))}
+@media(min-width:701px){html[lang=ar] .intro p{text-align:left;transform-origin:0 50%;margin-right:0;margin-left:min(1.46vw,23px)}}
+html[lang=ar] .field span,html[lang=ar] .send h2,html[lang=ar] .send label span,html[lang=ar] .label,html[lang=ar] .contact-me,html[lang=ar] .send button,html[lang=ar] .send .status{font-size:14px}
+/* Arabic homepage: the name تريب داي in Noto Nastaliq Urdu */
+html[lang=ar] .cover h1{font-family:"Noto Nastaliq Urdu",serif;font-weight:400;letter-spacing:0;line-height:1.9;padding-bottom:.45em;color:#B00000}
+/* English homepage: the Arabic name in red, laid over TRIP DAY and centred on it (normal blending) */
+.cover .ar-name{position:absolute;left:0;top:0;font-family:Menlo,monospace;font-weight:400;line-height:1.9;color:#B00000;white-space:nowrap;pointer-events:none;mix-blend-mode:normal}
+html[lang=ar] .cover .ar-name{display:none}
+/* Tighter gap between د and ا in the red name (the letters do not join, so the split is safe) */
+.cover .ar-name .k-dal{margin-left:-.4em}
+/* Tighter gap between ا and ي (ا never joins the next letter, so the split is safe) */
+.cover .ar-name .k-alif{margin-left:-.15em}
+/* English homepage: Arabic name under each menu item, part of the same link and underline */
+.home nav a{display:flex;flex-direction:column;align-items:center;gap:.35em}
+.home nav .ar-sub{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:1.05em;letter-spacing:0;text-transform:none}
+html[lang=ar] nav .ar-sub{display:none}
+/* Page headings: English left, Arabic (Damascus) right on the same line at the same size (Trip 12/14) */
+.intro{grid-template-columns:1fr}
+.title-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;column-gap:24px}
+.title-row h1{max-width:none;white-space:nowrap}
+.h1-ar{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-weight:400;letter-spacing:0;white-space:nowrap;line-height:1;margin-left:auto}
+.about{grid-template-rows:auto auto 1fr}
+.about>.title-row{grid-column:1/-1;grid-row:1}
+.about>div,.contact>div{grid-column:2;grid-row:2}
+.contact .send{grid-row:3}
+@media(max-width:700px){.about>div,.contact>div,.contact .send{grid-column:1;grid-row:auto}}
+html[lang=ar] .h1-ar{display:none}
+/* Top menu on every page: Arabic stacked under each English item, part of the same link */
+header nav a{display:inline-flex;flex-direction:column;align-items:center;gap:.3em}
+header nav .ar-sub{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:1.05em;letter-spacing:0;text-transform:none}
+/* Top-left name: Arabic stacked under TRIP DAY, lengthened to the stretched English width, left edges together */
+header .name{transform:none;display:inline-flex;flex-direction:column;align-items:flex-start;gap:.3em}
+header .name .en{display:inline-block;transform:scaleX(1.25);transform-origin:0 50%}
+header .name .ar-sub{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:1.05em;letter-spacing:0;text-transform:none}
+html[lang=ar] header .name .ar-sub{display:none}
+/* Next link at the bottom: same treatment as the page headings (English left, Arabic right, same size, matched width) */
+.next b{font-size:clamp(34px,4.3vw,66px);margin-top:0}
+.next .title-row{margin-top:8px}
+.title-row b{max-width:none;white-space:nowrap}
+.next .next-row{display:flex;justify-content:space-between}
+.next .ar-label{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:1.05em;letter-spacing:0;text-transform:none}
+html[lang=ar] .next .ar-label{display:none}
+.next .title-row,.next .next-row{display:flex}
+.next .title-row .h1-ar,.next .next-row .ar-label{display:inline-block}
+/* Footer Contact: Arabic stacked beneath, right edges together, one link */
+footer a{display:inline-flex;flex-direction:column;align-items:flex-end;gap:.3em}
+footer .ar-sub{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:1.05em;letter-spacing:0;text-transform:none}
+html[lang=ar] footer .ar-sub{display:none}
+/* Footer © Trip Day: Arabic stacked beneath, left edges together */
+footer .copy{display:inline-flex;flex-direction:column;align-items:flex-start;gap:.3em}
+/* Places under the heading: English on the left (under the English heading), Arabic mirrored on the right */
+.places{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.intro .places p{white-space:normal;margin:0;max-width:none}
+.places p span{display:block}
+.intro .places .pl-en{justify-self:start;text-align:left;transform-origin:0 50%;margin:0}
+.intro .places .pl-ar{transform:none;text-align:right;font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:1.05em;letter-spacing:0;text-transform:none}
+.places .pl-ar span{display:block;width:max-content;margin-left:auto}
+.places .pl-en span{width:max-content}
+html[lang=ar] .places .pl-ar{display:none}
+/* Split quote bar: an imaginary line down the middle; English justified and centred in the left half,
+   Arabic in the right half, each line lengthened (site.js) to the English width so both blocks share one shape */
+.quote-bar.split{flex-direction:row;align-items:stretch;gap:0}
+.quote-bar.split .q-half{flex:1 1 50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,1.4vw,22px);min-width:0}
+.quote-bar.split .q-en blockquote{font-size:clamp(9px,1.12vw,26px);max-width:none;width:max-content}
+.quote-bar.split .q-ar blockquote{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:clamp(9px,1.12vw,26px);letter-spacing:0;transform:none;max-width:none;text-transform:none}
+.quote-bar.split .q-ar span{text-align:justify;text-align-last:justify}
+.quote-bar.split .q-ar figcaption{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;letter-spacing:0;transform:none;text-transform:none}
+@media(max-width:700px){.quote-bar.split{flex-direction:column;gap:28px}.quote-bar.split .q-en blockquote,.quote-bar.split .q-ar blockquote{font-size:15px}}
+/* Recent Projects bars: Arabic stacked under the label, the title and the year (Arabic-Indic numerals) */
+.label{transform:none;display:flex;flex-direction:column;align-items:flex-start;gap:.5em}
+.label .en{display:inline-block;transform:scaleX(1.25);transform-origin:0 50%}
+.label .ar-sub{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:1.05em;letter-spacing:0}
+.sec-title{display:flex;flex-direction:column;align-items:flex-start;gap:.25em;padding:.6em 0}
+.sec-title .ar-sub,.year-ar{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:clamp(25px,2.8vw,44px);font-weight:400;letter-spacing:0;line-height:1.1}
+.year-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:.25em}
+.year-ar{display:inline-block;margin-right:calc(min(1.46vw,23px) + .06em)}
+.section:hover .ar-sub,.section:hover .year-ar,.section:focus-visible .ar-sub,.section:focus-visible .year-ar{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.16em}
+html[lang=ar] .label .ar-sub,html[lang=ar] .sec-title .ar-sub,html[lang=ar] .year-ar{display:none}
+.sec-title h2{white-space:nowrap;max-width:none}
+.year-ar i{font-style:normal}
+/* Recent Projects label: English on the left, its Arabic mirrored on the right (not stacked), same distance in from each edge */
+.label{flex-direction:row;justify-content:space-between;align-items:baseline;width:auto;margin-right:calc(var(--edge) + clamp(1.5px,.2vw,3.5px))}
+/* About text: English on the left under ABOUT, its Arabic mirrored on the right under عنّي, each line the same width */
+.about>.ab-text{grid-column:1/-1;grid-row:2;display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.ab-text p{width:max-content;max-width:none}
+.ab-ar p{margin-left:auto;font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:1.05em;letter-spacing:0}
+html[lang=ar] .ab-ar{display:none}
+@media(max-width:700px){.about>.ab-text{flex-direction:column}.ab-ar{align-self:flex-end}.ab-text p{width:auto;max-width:100%}}
+/* Contact details mirrored: Arabic labels (lengthened to the English label widths) over the same details, right-aligned */
+.ab-ar .field span{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:13px;letter-spacing:0}
+.ab-ar .field a{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:inherit}
+.ab-ar .field{text-align:right}
+/* Same label height on both sides so the rows line up */
+.contact .field span{line-height:15px;height:15px}
+.ab-ar .field{font-size:17px}
+.ab-ar .field{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.ab-ar .field a{display:inline}
+.ab-ar .field span{margin-bottom:5.5px} /* = .5em of the 11px English label */
+/* Message form: every label with its Arabic mirrored on the right of the same line, lengthened to the English width */
+.send .flip{display:flex;justify-content:space-between;align-items:baseline}
+.send .flip span{display:inline-block;margin:0}
+.send .flip .ar-sub{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:13px;letter-spacing:0;text-transform:none}
+.send label .flip{margin-bottom:.7em}
+html[lang=ar] .send .flip .ar-sub{display:none}
+/* Send button: centred, Arabic stacked under SEND inside the box (box grows to fit), lengthened to the English width */
+.send button{display:flex;flex-direction:column;align-items:center;gap:.55em;margin:0 auto}
+.send button .ar-sub{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:14px;letter-spacing:0;text-transform:none}
+.send .status{text-align:center}
+html[lang=ar] .send button .ar-sub{display:none}
+.places .pl-ar span span{display:inline;width:auto;margin-left:0} /* pieces of a spaced-out word stay on one line */
+/* Phones: split quote bars stack, each half flows as one justified paragraph (no line-by-line matching) */
+@media(max-width:700px){.quote-bar.split .q-en blockquote,.quote-bar.split .q-ar blockquote{width:auto!important;max-width:80%}.quote-bar.split .q-ar span{display:inline}}
+/* Every quote bar gets the same black space above and below as the G.O.D. bar (Trip 12/14) */
+.quote-bar{margin-top:calc(var(--space)/4 - var(--gap)/2);margin-bottom:calc(var(--space)/4 - var(--gap)/2)}
+/* ENGLISH-ONLY pages (the default; html.en-only): undo the bilingual layout so English sits exactly as before Arabic */
+.en-only .intro h1,.en-only .about h1{font-size:clamp(38px,5vw,78px)}
+.en-only header .name{display:inline-block;transform:scaleX(1.25);transform-origin:0 50%}
+.en-only .label{display:block;transform:scaleX(1.25);transform-origin:0 50%;width:max-content;margin-right:0}
+.en-only footer>span,.en-only footer a{display:inline}
+/* The language option at the bottom of the homepage menu */
+.home nav a.lang{display:inline-flex;flex-direction:row;gap:.35em;align-items:baseline}
+.home nav a.lang span{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;font-size:1.05em;letter-spacing:0;text-transform:none}
+.en-only .intro{grid-template-columns:1.6fr 1fr}
+.en-only .next b{font-size:clamp(38px,5vw,78px);margin-top:8px}
+.home nav{flex-wrap:wrap}
+.home nav a.lang{flex-basis:100%;justify-content:center;padding-top:22px}
+@media(min-width:701px){.en-only .about{grid-template-rows:auto 1fr}.en-only .about>div,.en-only .contact>div{grid-row:1}.en-only .contact .send{grid-row:2}}
+/* Language switch: alone at the bottom centre of the homepage (Trip 12/14) */
+.home nav a.lang{position:fixed;left:50%;bottom:clamp(22px,4vh,44px);transform:translateX(-50%);flex-basis:auto;padding:6px 0;font-size:19px;white-space:nowrap}
+.home nav a.lang[lang=ar]{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;letter-spacing:0;text-transform:none;font-size:22px}

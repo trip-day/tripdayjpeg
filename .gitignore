@@ -1,0 +1,3 @@
+_redirects
+.netlify/
+.DS_Store
