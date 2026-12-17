@@ -314,3 +314,27 @@ html[lang=ar] .send button .ar-sub{display:none}
 @media(max-width:700px){html:not([lang=ar]) .home .cover{overflow:visible}}
 /* Phones, English pages: places beside the title, right-aligned, one per line; site.js spaces them to the title's height */
 @media(max-width:700px){.en-only .intro p.fit{white-space:pre;justify-self:end;align-self:start;text-align:right;transform-origin:100% 50%;position:relative;max-width:none}}
+
+/* Homepage background video (Trip 12/17): fills the whole screen behind everything; every piece of lettering
+   at full opacity in DIFFERENCE blending, so it inverts whatever is under it. The video has no z-index and comes
+   first in the page, so the name and menu paint over it in the same layer (a z-index on .cover would stop the blending). */
+.home .bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* Scrambled reel: two stacked players, only the one marked "on" shows (hard cut, no fade) */
+.home .bg-reel .bg-video{visibility:hidden}
+.home .bg-reel.on .bg-video.on{visibility:visible}
+/* VIDEO MODE (Trip's name for it): a small white cross, top centre, in difference like the lettering; pressing it starts/stops the reel */
+.home .egg{position:fixed;top:clamp(14px,2.2vh,24px);left:50%;transform:translateX(-50%);z-index:5;padding:10px;margin:0;border:0;background:none;color:#fff;cursor:pointer;opacity:1;mix-blend-mode:difference;line-height:0}
+.home .egg svg{display:block;width:18px;height:25px;fill:currentColor}
+.home .egg:focus{outline:none}
+.home .egg:focus-visible{outline:1px solid #fff;outline-offset:2px}
+/* The menu blends as one piece: on phones it has its own layer (z-index), which would stop single links blending */
+/* Only in VIDEO MODE (body.egg-on); at rest the homepage looks exactly as before.
+   The lettering is painted in three passes (two copies, .ghost, made by the homepage script):
+   1) the real name+menu: grey, colour-burn   2) copy: grey, colour-dodge   -> together the video under the letters gets K x contrast
+   3) copy: white (red Arabic name keeps its red), difference -> the inverted, now stark, video shows through the letters */
+.home.egg-on .cover h1,.home.egg-on .cover .ar-name,.home.egg-on nav{opacity:1;mix-blend-mode:color-burn}
+.home.egg-on .cover:not(.pass-diff),.home.egg-on .cover:not(.pass-diff) *{color:var(--pass)!important;text-decoration-color:var(--pass)!important}
+.home.egg-on .cover.pass-dodge h1,.home.egg-on .cover.pass-dodge .ar-name,.home.egg-on .cover.pass-dodge nav{mix-blend-mode:color-dodge}
+.home.egg-on .cover.pass-diff h1,.home.egg-on .cover.pass-diff .ar-name,.home.egg-on .cover.pass-diff nav{mix-blend-mode:difference}
+.home .cover.ghost,.home .cover.ghost *{pointer-events:none}
+.home nav a{opacity:1}
