@@ -2,9 +2,10 @@
 <html lang="en" class="en-only"><head><script>if(!/(^|; )english_only=/.test(document.cookie)&&(navigator.languages||[navigator.language]).some(l=>/^ar(-|$)/i.test(l)))location.replace("en-ar/")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trip Day</title>
 <link rel="stylesheet" href="style.css"></head>
-<body class="home"><div class="bg-reel" data-src="img/home-reel.mp4" data-clips="[[0.0, 7.367], [7.367, 3.167], [10.533, 4.667], [15.2, 10.267], [25.467, 13.567], [39.033, 8.167], [47.2, 13.6], [60.8, 3.533], [64.333, 5.133], [69.467, 68.367], [137.833, 7.8]]"><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video></div><button class="egg" type="button" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 10 14" aria-hidden="true"><path d="M4 0h2v4h4v2H6v8H4V6H0V4h4z"/></svg></button><script>(r=>{const C=JSON.parse(r.dataset.clips),[A,B]=r.querySelectorAll("video"),R=Math.random,egg=r.nextElementSibling;
+<body class="home"><div class="bg-reel" data-src="img/home-reel.mp4" data-clips="[[0.0, 7.367, 1], [7.367, 3.167, 1], [10.533, 4.667, 1], [15.2, 10.267, 1], [25.467, 13.567, 1], [39.033, 8.167, 1], [47.2, 13.6, 0.4], [60.8, 3.533, 1], [64.333, 5.133, 1], [69.467, 68.367, 1], [137.833, 7.8, 1]]"><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video></div><button class="egg" type="button" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 10 14" aria-hidden="true"><path d="M4 0h2v4h4v2H6v8H4V6H0V4h4z"/></svg></button><script>(r=>{const C=JSON.parse(r.dataset.clips),[A,B]=r.querySelectorAll("video"),R=Math.random,egg=r.nextElementSibling;
 let gen=0,cur,nxt,seg,ready,due;
-const pick=()=>{const[s,l]=C[R()*C.length|0],d=Math.min(.1+R()*4.9,Math.max(l-.05,.1));return{t:s+R()*Math.max(l-d-.05,0),d}};
+const TW=C.reduce((a,c)=>a+c[2],0),one=()=>{let x=R()*TW;for(const c of C)if((x-=c[2])<0)return c;return C[C.length-1]};
+const pick=()=>{const[s,l]=one(),d=Math.min(.1+R()*4.9,Math.max(l-.05,.1));return{t:s+R()*Math.max(l-d-.05,0),d}};
 const later=(g,d)=>setTimeout(()=>{if(g===gen)ready?swap(g):due=true},d*1e3);
 const cue=()=>{ready=false;seg=pick();nxt.pause();nxt.currentTime=seg.t};
 const swap=g=>{due=false;[cur,nxt]=[nxt,cur];cur.classList.add("on");nxt.classList.remove("on");cur.play().catch(()=>{});const d=seg.d;cue();later(g,d)};
