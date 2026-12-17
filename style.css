@@ -299,3 +299,18 @@ html[lang=ar] .send button .ar-sub{display:none}
 /* Language switch: alone at the bottom centre of the homepage (Trip 12/14) */
 .home nav a.lang{position:fixed;left:50%;bottom:clamp(22px,4vh,44px);transform:translateX(-50%);flex-basis:auto;padding:6px 0;font-size:19px;white-space:nowrap}
 .home nav a.lang[lang=ar]{font-family:Damascus,"SF Arabic","Geeza Pro",sans-serif;letter-spacing:0;text-transform:none;font-size:22px}
+/* Higher Power header photo: zoomed in 40% on phones only (Trip, 12/16) */
+@media(max-width:700px){.lead[data-full*="higher-power-oct-5388"] img{transform:scale(calc(1.4 * var(--fill,1)))}}
+.lead picture{display:block;height:100%} /* phone-only full-resolution header (FULL_RES in build.py): a real full-height box (Safari ignores display:contents here and letterboxed it) */
+/* Phones (Trip, 12/16; all subpages): the opening photo reaches the bottom of the screen, under Safari's floating toolbar.
+   site.js sets the height to the full screen height (--lead-h) and --fill = old height / new height, so any zoom keeps
+   the subject the same size on screen. (The strip behind the clock is Safari's own; a page can't draw there.) */
+@media(max-width:700px){.lead{height:var(--lead-h,100svh)}}
+/* The South header photo: phones: 68.75% toward its right edge (Trip, 12/16) */
+@media(max-width:700px){.lead[data-full*="the-south-oct-9382"] img{object-position:68.75% 50%}}
+/* The Middle East header photo: phones shifted 1/32 toward its right side (Trip, 12/16) */
+@media(max-width:700px){.lead[data-full*="the-middle-east-new-3339-jpg"] img{object-position:53.125% 50%}}
+/* Phones, homepages: the menu is centered by moving the cover (site.js center()); don't clip the options it carries */
+@media(max-width:700px){html:not([lang=ar]) .home .cover{overflow:visible}}
+/* Phones, English pages: places beside the title, right-aligned, one per line; site.js spaces them to the title's height */
+@media(max-width:700px){.en-only .intro p.fit{white-space:pre;justify-self:end;align-self:start;text-align:right;transform-origin:100% 50%;position:relative;max-width:none}}

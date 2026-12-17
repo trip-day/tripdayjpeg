@@ -1,3 +1,9 @@
+// iPhone Safari: height of the clock strip above the page (Safari keeps it on load), by screen size.
+// The page starts just below it, so the physical screen's bottom/middle can be found from screen.height.
+const iphoneStrip = () => ({ "402x874": 62, "440x956": 62, "393x852": 59, "430x932": 59, "390x844": 47, "428x926": 47,
+                             "375x812": 50, "414x896": 48, "420x912": 68 }[screen.width + "x" + screen.height]
+                           ?? Math.round((screen.height - innerHeight) / 2.6));
+
 // Words the script writes on the page: Arabic pages carry their own (window.L10N, from ar.json via build_ar.py)
 const t = s => (window.L10N && window.L10N.strings[s]) || s;
 
@@ -65,6 +71,22 @@ const kashidaFit = (ar, target) => {
   const lead = document.querySelector(".lead"), bar = document.querySelector("header");
   if (!lead) return;
   const check = () => document.body.classList.toggle("past", lead.getBoundingClientRect().bottom <= bar.offsetHeight);
+  // Phones: stretch the opening photo to the full screen height so it runs under Safari's floating toolbar
+  // (Safari's 100vh/lvh stop above it). --fill shrinks any zoom by the same amount so the subject keeps its size.
+  const phone = matchMedia("(max-width:700px)");
+  const fill = () => {
+    const st = lead.style;
+    st.removeProperty("--lead-h"); st.removeProperty("--fill");
+    if (!phone.matches) return;
+    if (!/iPhone/.test(navigator.userAgent)) return;   // Safari's floating toolbar is an iPhone thing
+    // The page starts just below the clock strip, which Safari keeps for itself on load. The photo should end at the
+    // exact bottom of the screen: screen height minus that strip (the iPhone's status-bar height, by screen size).
+    const base = lead.getBoundingClientRect().height, full = screen.height - iphoneStrip();
+    if (full > base) { st.setProperty("--lead-h", full + "px"); st.setProperty("--fill", (base / full).toFixed(4)); }
+  };
+  fill();
+  phone.addEventListener("change", fill);
+  addEventListener("orientationchange", () => setTimeout(fill, 300));
   check();
   addEventListener("scroll", check, { passive: true });
   addEventListener("resize", check);
@@ -108,6 +130,7 @@ const kashidaFit = (ar, target) => {
   const cover = document.querySelector(".cover");
   const center = () => {
     cover.style.top = "0px";
+    const navEl = document.querySelector(".cover nav"); navEl.style.top = "";
     const n = h.getBoundingClientRect(), m = links[links.length - 1].getBoundingClientRect();
     const caps = parseFloat(getComputedStyle(h).fontSize) * 0.36;
     const top = (n.top + n.bottom) / 2 - caps, bottom = (m.top + m.bottom) / 2 + 6;
@@ -118,7 +141,50 @@ const kashidaFit = (ar, target) => {
       goal = screen.height / 2 - pageTop;
       goal = Math.min(page, Math.max(innerHeight * 0.3, goal)); // only ever lift, and not too far in small windows
     }
-    const LIFT = 0.4; // 0 = name centered in the window, 1 = block centered on the whole screen
+    let LIFT = 0.4; // 0 = name centered in the window, 1 = block centered on the whole screen
+    // Phones, English homepage (Trip 12/16): name + options centered as one block in the middle of the physical screen
+    const isAr = document.documentElement.lang === "ar";
+    const arName = document.querySelector(".cover .ar-name");               // English + Arabic homepage: red name overlay
+    if (matchMedia("(max-width:700px)").matches && !isAr) {   // English + English/Arabic homepages (Arabic-only left as it was)
+      goal = /iPhone/.test(navigator.userAgent) ? screen.height / 2 - iphoneStrip() : innerHeight / 2;
+      // exact letter edges: top of the capitals in the name, bottom of the capitals in the last option
+      const capTop = el => {   // [top of capitals, baseline] from the text's own box (ignores padding/line-height)
+        const r = document.createRange(); r.selectNodeContents(el); const box = r.getBoundingClientRect();
+        const cs = getComputedStyle(el); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const t = ctx.measureText("H"), base = box.bottom - t.fontBoundingBoxDescent;
+        return [base - t.actualBoundingBoxAscent, base];
+      };
+      // Arabic homepage: highest to lowest ink of the visible letters (Arabic rises and dips more than capitals)
+      const ink = el => {
+        let top = Infinity, bottom = -Infinity;
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n; (n = walk.nextNode());) {
+          if (!n.data.trim() || !n.parentElement.getClientRects().length) continue;
+          const r = document.createRange(); r.selectNodeContents(n); const box = r.getBoundingClientRect();
+          const cs = getComputedStyle(n.parentElement); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          const t = ctx.measureText(n.data.trim()), base = box.bottom - t.fontBoundingBoxDescent;
+          top = Math.min(top, base - t.actualBoundingBoxAscent); bottom = Math.max(bottom, base + t.actualBoundingBoxDescent);
+        }
+        return [top, bottom];
+      };
+      const last = links[links.length - 1];
+      // English + Arabic homepage (Trip 12/16): the name sits up near the top, the options are centered on the screen
+      // on their own, and the name is centered in the space between the top of the page and the first option
+      if (arName && getComputedStyle(arName).display != "none") {
+        const [mTop] = ink(links[0]), [, mBot] = ink(last);
+        const tTop = Math.min(ink(h)[0], ink(arName)[0]), tBot = Math.max(ink(h)[1], ink(arName)[1]), tMid = (tTop + tBot) / 2;
+        const shift = goal - (mTop + mBot) / 2;                  // how far the options must move to be centered
+        const C = Math.round((mTop + shift - 2 * tMid) / 2);      // the name: midway between page top and first option
+        cover.style.top = `${C}px`;
+        navEl.style.top = `${Math.round(navEl.offsetTop + shift - C)}px`;
+        return;
+      }
+      const NUDGE = -28;   // Trip: a little above dead center (px; negative = up)
+      const [a, b] = arName && getComputedStyle(arName).display != "none" ? [Math.min(ink(h)[0], ink(arName)[0]), ink(last)[1]]
+                   : [capTop(h)[0], capTop(last)[1]];
+      cover.style.top = `${Math.round(goal - (a + b) / 2 + NUDGE)}px`;
+      return;
+    }
     cover.style.top = `${Math.round((goal - (top + bottom) / 2) * LIFT)}px`;
   };
   // Arabic name laid over the English one, centred on it (English homepage)
@@ -152,7 +218,24 @@ const kashidaFit = (ar, target) => {
   // Arabic menu names: each is lengthened to exactly the width of the English name above it.
   // Arabic tracking is done with kashida (ـ): the joining strokes between letters get longer, the letters
   // themselves never change and stay connected. Strokes are added in turn across the word's joins until it fits.
-  const place = () => { trackMenu(); fit(); center(); overlay(); };
+  // Phones, English + Arabic homepage (Trip 12/16): every option, English and Arabic, made the width of the widest
+  // option (THE MIDDLE EAST), so all the lines are the same width
+  const evenArabic = () => {
+    if (!matchMedia("(max-width:700px)").matches || !document.querySelector(".cover .ar-name")) return;
+    const opts = [...document.querySelectorAll(".cover nav a:not(.lang)")], ens = opts.map(a => a.querySelector(".en"));
+    ens.forEach(en => en && (en.style.letterSpacing = en.style.marginRight = ""));
+    const widest = Math.max(...ens.map(en => en?.getBoundingClientRect().width || 0));
+    // English too (Trip): letters spaced out evenly so each English line spans the same width (justified);
+    // the space after the last letter is taken back so the line stays centered
+    ens.forEach(en => {
+      if (!en) return;
+      const n = [...en.textContent].length, extra = widest - en.getBoundingClientRect().width;
+      if (n > 1 && extra > 0.5) { const ls = parseFloat(getComputedStyle(en).letterSpacing) || 0, add = extra / (n - 1);
+        en.style.letterSpacing = `${ls + add}px`; en.style.marginRight = `${-(ls + add)}px`; }
+    });
+    opts.forEach(a => { const ar = a.querySelector(".ar-sub"); if (ar && widest) kashidaFit(ar, widest); });
+  };
+  const place = () => { trackMenu(); evenArabic(); fit(); center(); overlay(); center(); };   // again once the red name is placed
   place();
   addEventListener("resize", place);
 })();
@@ -333,3 +416,46 @@ if (!document.querySelector(".cover")) { trackMenu(); document.fonts.ready.then(
 document.querySelectorAll("a.lang").forEach(a => a.addEventListener("click", () => {
   document.cookie = a.hreflang === "en" ? "english_only=1; path=/; max-age=31536000; SameSite=Lax" : "english_only=; path=/; max-age=0; SameSite=Lax";
 }));
+
+// Phones, English pages (Trip 12/16): the places beside a page title are right-aligned, one per line, and spaced so the
+// top of the first place's capitals lines up with the top of the title's capitals and the last place sits on the title's
+// last baseline
+(() => {
+  const intro = document.querySelector(".intro"), h = intro?.querySelector("h1"), p = intro?.querySelector(":scope > p");
+  if (!p || !document.documentElement.classList.contains("en-only") || !p.textContent.trim().includes("\n")) return;
+  const text = p.textContent.trim();
+  // Phones, English (Trip 12/16): "West Tennessee" reads just "Tennessee"; desktop keeps "West Tennessee"
+  const wording = () => { p.textContent = matchMedia("(max-width:700px)").matches ? text.replace(/\bWest Tennessee\b/, "Tennessee") : text; };
+  const ctx = document.createElement("canvas").getContext("2d");
+  const metrics = el => { const cs = getComputedStyle(el); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                          const t = ctx.measureText("H"); return { cap: t.actualBoundingBoxAscent, desc: t.fontBoundingBoxDescent }; };
+  const lines = el => { const r = document.createRange(); r.selectNodeContents(el); const out = [];
+                        for (const b of r.getClientRects()) if (b.width && !out.some(o => Math.abs(o.top - b.top) < 2)) out.push(b);
+                        return out.sort((a, b) => a.top - b.top); };
+  const fit = () => {
+    wording(); p.classList.remove("fit"); p.style.lineHeight = p.style.top = h.style.maxWidth = "";
+    if (!matchMedia("(max-width:700px)").matches) return;
+    p.classList.add("fit");
+    const hm = metrics(h), pm = metrics(p), hl = lines(h), n = p.textContent.split("\n").length;
+    if (n < 2 || !hl.length) return;
+    let span = (hl[hl.length - 1].bottom - hm.desc) - (hl[0].bottom - hm.desc - hm.cap);   // title: cap top to last baseline
+    // as many places as fit the title's height at a readable spacing (capitals at least 40% of their height apart);
+    // the rest continue below at the same spacing (Trip: The South on one line -> LA + MS span it, WTN below)
+    // If the places would be too tight beside a one-line title (The South on phones), the title breaks onto one line per
+    // word (THE / SOUTH), like The Middle East, and the places span that at their normal size (Trip 12/17)
+    let step = (span - pm.cap) / (n - 1);
+    if (step < pm.cap * 1.4 && hl.length < 2) {
+      h.style.maxWidth = "min-content";
+      const hl3 = lines(h); span = (hl3[hl3.length - 1].bottom - hm.desc) - (hl3[0].bottom - hm.desc - hm.cap);
+      step = (span - pm.cap) / (n - 1);
+    }
+    p.style.lineHeight = `${step}px`;
+    // measure again: the new spacing can change the row height, which moves the title
+    // Trip: the places block centered on the title vertically (capitals top to last baseline, both sides)
+    const hl2 = lines(h), pl = lines(p);
+    const hMid = ((hl2[0].bottom - hm.desc - hm.cap) + (hl2[hl2.length - 1].bottom - hm.desc)) / 2;
+    const pMid = ((pl[0].bottom - pm.desc - pm.cap) + (pl[pl.length - 1].bottom - pm.desc)) / 2;
+    p.style.top = `${hMid - pMid}px`;
+  };
+  fit(); document.fonts.ready.then(fit); addEventListener("resize", fit);
+})();
