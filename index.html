@@ -2,7 +2,7 @@
 <html lang="en" class="en-only"><head><script>if(!/(^|; )english_only=/.test(document.cookie)&&(navigator.languages||[navigator.language]).some(l=>/^ar(-|$)/i.test(l)))location.replace("en-ar/")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trip Day</title>
 <link rel="stylesheet" href="style.css"></head>
-<body class="home"><div class="bg-reel" data-strobe="[[60.8, 3.533], [64.333, 5.133]]" data-src="img/home-reel.mp4" data-clips="[[0.0, 7.367, 1], [7.367, 3.167, 1], [10.533, 4.667, 1], [15.2, 10.267, 1], [25.467, 13.567, 1], [39.033, 8.167, 1], [47.2, 13.6, 0.4], [60.8, 3.533, 1], [64.333, 5.133, 1], [69.467, 68.367, 1], [137.833, 7.8, 1]]"><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video><video class="bg-video strobe" muted playsinline preload="none" aria-hidden="true"></video></div><button class="egg" type="button" aria-pressed="false" aria-label="Play"><img src="img/fcc.png" alt="" width="31" height="26"></button><script>(r=>{const C=JSON.parse(r.dataset.clips),[A,B]=r.querySelectorAll("video"),R=Math.random,egg=r.nextElementSibling;
+<body class="home"><div class="bg-reel" data-strobe="[[201.7, 3.533], [235.267, 5.133]]" data-src="img/home-reel.mp4" data-clips="[[0.0, 148.267, 1], [148.267, 3.167, 1], [151.433, 4.667, 1], [156.1, 10.267, 1], [166.367, 13.567, 1], [179.933, 8.167, 1], [188.1, 13.6, 0.4], [201.7, 3.533, 1], [205.233, 30.033, 1], [235.267, 5.133, 1], [240.4, 68.367, 1], [308.767, 7.8, 1]]"><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video><video class="bg-video strobe" muted playsinline preload="none" aria-hidden="true"></video></div><button class="egg" type="button" aria-pressed="false" aria-label="Play">Click here</button><script>(r=>{const C=JSON.parse(r.dataset.clips),[A,B]=r.querySelectorAll("video"),R=Math.random,egg=r.nextElementSibling;
 let gen=0,cur,nxt,seg,ready,due;
 const TW=C.reduce((a,c)=>a+c[2],0),one=()=>{let x=R()*TW;for(const c of C)if((x-=c[2])<0)return c;return C[C.length-1]};
 const pick=()=>{const[s,l]=one(),d=Math.min(.1+R()*4.9,Math.max(l-.05,.1));return{t:s+R()*Math.max(l-d-.05,0),d}};
@@ -48,6 +48,9 @@ const boost=()=>{unboost();if(!r.classList.contains("on"))return;cov=document.qu
  const lay=document.createElement("div"),cv=document.createElement("canvas"),mk=document.createElement("div"),m=copy("pass-mask"),dif=copy("pass-diff"),x=cv.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2);
  lay.className="curve-layer";mk.className="mask";lay.setAttribute("aria-hidden","true");m.style.top=(cov.offsetTop-scrollY)+"px";
  cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;mk.append(m);lay.append(cv,mk);cov.after(lay);lay.after(dif);ghosts.push(lay,dif);
+ /* CLICK HERE gets the same treatment (Trip 12/17): a white copy in the mask, a white difference copy on top; the real button stays for clicks, invisible */
+ const e1=egg.cloneNode(true),e2=egg.cloneNode(true);for(const n of[e1,e2]){n.classList.add("ghost-egg");n.setAttribute("aria-hidden","true");n.removeAttribute("aria-label");n.inert=true}
+ mk.append(e1);dif.after(e2);ghosts.push(e2);
  const draw=()=>{raf=requestAnimationFrame(draw);const v=r.querySelector(".strobe.on")||r.querySelector(".bg-video.on");if(!v||v.readyState<2||!v.videoWidth)return;
   const W=cv.width,H=cv.height,s=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;x.drawImage(v,(W-w)/2,(H-h)/2,w,h)};draw()};
 addEventListener("resize",()=>{if(!ghosts.length)return;unboost();clearTimeout(rt);rt=setTimeout(boost,400)});
