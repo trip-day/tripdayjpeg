@@ -2,7 +2,7 @@
 <html lang="en" class="en-only"><head><script>if(!/(^|; )english_only=/.test(document.cookie)&&(navigator.languages||[navigator.language]).some(l=>/^ar(-|$)/i.test(l)))location.replace("en-ar/")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trip Day</title>
 <link rel="stylesheet" href="style.css"></head>
-<body class="home"><div class="bg-reel" data-src="img/home-reel.mp4" data-clips="[[0.0, 7.367, 1], [7.367, 3.167, 1], [10.533, 4.667, 1], [15.2, 10.267, 1], [25.467, 13.567, 1], [39.033, 8.167, 1], [47.2, 13.6, 0.4], [60.8, 3.533, 1], [64.333, 5.133, 1], [69.467, 68.367, 1], [137.833, 7.8, 1]]"><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video></div><button class="egg" type="button" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 10 14" aria-hidden="true"><path d="M4 0h2v4h4v2H6v8H4V6H0V4h4z"/></svg></button><script>(r=>{const C=JSON.parse(r.dataset.clips),[A,B]=r.querySelectorAll("video"),R=Math.random,egg=r.nextElementSibling;
+<body class="home"><div class="bg-reel" data-strobe="[[60.8, 3.533], [64.333, 5.133]]" data-src="img/home-reel.mp4" data-clips="[[0.0, 7.367, 1], [7.367, 3.167, 1], [10.533, 4.667, 1], [15.2, 10.267, 1], [25.467, 13.567, 1], [39.033, 8.167, 1], [47.2, 13.6, 0.4], [60.8, 3.533, 1], [64.333, 5.133, 1], [69.467, 68.367, 1], [137.833, 7.8, 1]]"><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video><video class="bg-video" muted playsinline preload="none" aria-hidden="true"></video><video class="bg-video strobe" muted playsinline preload="none" aria-hidden="true"></video></div><button class="egg" type="button" aria-pressed="false" aria-label="Play"><img src="img/fcc.png" alt="" width="31" height="26"></button><script>(r=>{const C=JSON.parse(r.dataset.clips),[A,B]=r.querySelectorAll("video"),R=Math.random,egg=r.nextElementSibling;
 let gen=0,cur,nxt,seg,ready,due;
 const TW=C.reduce((a,c)=>a+c[2],0),one=()=>{let x=R()*TW;for(const c of C)if((x-=c[2])<0)return c;return C[C.length-1]};
 const pick=()=>{const[s,l]=one(),d=Math.min(.1+R()*4.9,Math.max(l-.05,.1));return{t:s+R()*Math.max(l-d-.05,0),d}};
@@ -10,24 +10,46 @@ const later=(g,d)=>setTimeout(()=>{if(g===gen)ready?swap(g):due=true},d*1e3);
 const cue=()=>{ready=false;seg=pick();nxt.pause();nxt.currentTime=seg.t};
 const swap=g=>{due=false;[cur,nxt]=[nxt,cur];cur.classList.add("on");nxt.classList.remove("on");cur.play().catch(()=>{});const d=seg.d;cue();later(g,d)};
 for(const v of[A,B])v.addEventListener("seeked",()=>{if(v===nxt&&r.classList.contains("on")){ready=true;if(due)swap(gen)}});
+/* Strobes (Trip 12/17): every 0.3-2.5 s one of the strobe clips (data-strobe: gassign, graveyardjesus) flashes over the
+   reel for 1-500 ms (always at least one frame), then the reel shows again right where it is: it never stops, seeks or
+   cuts, because the flash is a third player laid on top. Not for visitors who ask their device for reduced motion. */
+const S=JSON.parse(r.dataset.strobe||"[]"),X=r.querySelector(".strobe");let st,sReady=false;
+const sCue=()=>{sReady=false;const[s,l]=S[Math.floor(R()*S.length)];X.pause();X.currentTime=s+R()*Math.max(l-.6,0)};
+if(X)X.addEventListener("seeked",()=>{sReady=true});
+const sNext=g=>{clearTimeout(st);st=setTimeout(()=>sFlash(g),300+R()*2200)};
+const sFlash=g=>{if(g!==gen)return;if(!sReady)return sNext(g);
+ const d=1+R()*499;let painted=false,due=false;X.classList.add("on");X.play().catch(()=>{});
+ const off=()=>{if(g!==gen)return;X.classList.remove("on");sCue();sNext(g)};
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{painted=true;if(due)off()}));
+ st=setTimeout(()=>{painted?off():due=true},d)};
+const sStart=g=>{if(!X||!S.length||matchMedia("(prefers-reduced-motion:reduce)").matches)return;X.muted=true;X.preload="auto";X.src=r.dataset.src;
+ X.addEventListener("loadedmetadata",()=>{if(g!==gen)return;sCue();sNext(g)},{once:true})};
 const start=()=>{const g=++gen;r.classList.add("on");document.body.classList.add("egg-on");boost();cur=A;nxt=B;
  for(const v of[A,B]){v.muted=true;v.preload="auto";v.src=r.dataset.src}
+ sStart(g);
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){A.loop=true;A.classList.add("on");A.play().catch(()=>{});return}
  A.addEventListener("loadedmetadata",()=>{if(g!==gen)return;const s=pick();A.currentTime=s.t;A.classList.add("on");A.play().catch(()=>{});
   const go=()=>{if(g!==gen)return;cue();later(g,s.d)};B.readyState>=1?go():B.addEventListener("loadedmetadata",go,{once:true})},{once:true})};
-const stop=()=>{gen++;r.classList.remove("on");document.body.classList.remove("egg-on");unboost();for(const v of[A,B]){v.pause();v.classList.remove("on");v.removeAttribute("src");v.load()}};
-/* Video mode contrast (Trip 12/17): only the video seen THROUGH the lettering gets its contrast raised K times.
-   Two exact copies of the name+menu are laid over it, so the letters are painted three times, each pass blending with
-   what is under it: grey colour-burn, then grey colour-dodge (together: contrast x K around mid-grey, clipped), then the
-   white difference as before. Copies are see-through to clicks and hidden from screen readers; rebuilt after a resize. */
-const K=5,s1=.5+.5/K,s2=1-1/(K*s1),g=x=>`rgb(${Math.round(x*255)},${Math.round(x*255)},${Math.round(x*255)})`;
-let ghosts=[],rt,cov;
-const unboost=()=>{ghosts.forEach(n=>n.remove());ghosts=[]};
-const boost=()=>{unboost();if(!r.classList.contains("on"))return;cov=document.querySelector(".cover");cov.style.setProperty("--pass",g(s1));
- for(const[c,col]of[["pass-dodge",g(s2)],["pass-diff",""]]){const n=cov.cloneNode(true);n.classList.add("ghost",c);n.setAttribute("aria-hidden","true");n.inert=true;
+const stop=()=>{gen++;clearTimeout(st);if(X){X.pause();X.classList.remove("on");X.removeAttribute("src");X.load()}r.classList.remove("on");document.body.classList.remove("egg-on");unboost();for(const v of[A,B]){v.pause();v.classList.remove("on");v.removeAttribute("src");v.load()}};
+/* Video mode curve (Trip 12/17): only the video seen THROUGH the lettering is changed, before the difference blend.
+   A canvas copies the frame on screen and a curve (#egg-curve: gamma, like a Curves layer pulled up) lifts it hard;
+   a white copy of the lettering on black cuts it down to the letters (multiply), and that layer adds onto the video
+   (screen). So under the letters the video is much lighter, and the white difference pass on top (one layer, English
+   and Arabic together) turns it much darker, keeping its detail and grain. The real name+menu stays on top for clicks,
+   invisible. Copies are see-through to clicks and hidden from screen readers; rebuilt after a resize. */
+const CURVE=.25;
+let ghosts=[],rt,cov,raf;
+const unboost=()=>{cancelAnimationFrame(raf);ghosts.forEach(n=>n.remove());ghosts=[]};
+const boost=()=>{unboost();if(!r.classList.contains("on"))return;cov=document.querySelector(".cover");
+ if(!document.getElementById("egg-curve"))document.body.insertAdjacentHTML("beforeend",'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="egg-curve" color-interpolation-filters="sRGB"><feComponentTransfer>'+["R","G","B"].map(c=>`<feFunc${c} type="gamma" exponent="${CURVE}"/>`).join("")+'</feComponentTransfer></filter></svg>');
+ const copy=c=>{const n=cov.cloneNode(true);n.classList.add("ghost",c);n.setAttribute("aria-hidden","true");n.inert=true;
   n.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));n.removeAttribute("id");
-  Object.assign(n.style,{position:"absolute",top:cov.offsetTop+"px",left:"0",right:"0"});if(col)n.style.setProperty("--pass",col);
-  (ghosts.length?ghosts[ghosts.length-1]:cov).after(n);ghosts.push(n)}};
+  Object.assign(n.style,{position:"absolute",top:cov.offsetTop+"px",left:"0",right:"0"});return n};
+ const lay=document.createElement("div"),cv=document.createElement("canvas"),mk=document.createElement("div"),m=copy("pass-mask"),dif=copy("pass-diff"),x=cv.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2);
+ lay.className="curve-layer";mk.className="mask";lay.setAttribute("aria-hidden","true");m.style.top=(cov.offsetTop-scrollY)+"px";
+ cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;mk.append(m);lay.append(cv,mk);cov.after(lay);lay.after(dif);ghosts.push(lay,dif);
+ const draw=()=>{raf=requestAnimationFrame(draw);const v=r.querySelector(".strobe.on")||r.querySelector(".bg-video.on");if(!v||v.readyState<2||!v.videoWidth)return;
+  const W=cv.width,H=cv.height,s=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;x.drawImage(v,(W-w)/2,(H-h)/2,w,h)};draw()};
 addEventListener("resize",()=>{if(!ghosts.length)return;unboost();clearTimeout(rt);rt=setTimeout(boost,400)});
 egg.addEventListener("click",()=>{const on=!r.classList.contains("on");on?start():stop();egg.setAttribute("aria-pressed",on);egg.setAttribute("aria-label",on?"Stop":"Play")})
 })(document.currentScript.previousElementSibling.previousElementSibling)</script><main class="cover"><h1 aria-label="Trip Day"><span class="k-tr">T</span>r<span class="k-ip">i</span>p <span class="k-da">D</span>ay</h1><nav id="nav"><a href="higher-power.html">Higher Power</a><a href="the-south.html">The South</a><a href="the-middle-east.html">The Middle East</a><a href="the-west.html">The West</a><a href="about.html">About</a><a href="contact.html">Contact</a><a class="lang" href="en-ar/index.html" hreflang="ar" lang="ar" dir="rtl">العربية</a></nav></main>
